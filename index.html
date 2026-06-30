@@ -256,31 +256,37 @@ function ptToBraille(text){let o='',num=false;for(const ch of text){const low=ch
   return o;}
 // (B) liblouis (표준 엔진) — 온라인일 때 로드, 실패 시 (A)로 폴백
 let liblouisOK=false;
-const LIB_TABLE='unicode.dis,pt-pt-g1.utb';
+const LIB_G1='unicode.dis,pt-pt-g1.utb', LIB_G2='unicode.dis,pt-pt-g2.ctb';
+const LIB_TABLES='https://cdn.jsdelivr.net/npm/liblouis-build/tables/';
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load fail '+src));document.head.appendChild(s);});}
 async function initLiblouis(){
   if(liblouisOK)return true;
   try{
     if(!window.liblouis){
-      await loadScript('https://cdn.jsdelivr.net/gh/liblouis/liblouis-js@v0.4.0/easy-api.js');
-      await loadScript('https://cdn.jsdelivr.net/gh/liblouis/liblouis-js@v0.4.0/build-no-tables-utf16.js');
-      window.liblouis.enableOnDemandTableLoading('https://cdn.jsdelivr.net/gh/liblouis/liblouis@v3.21.0/tables/');
+      await loadScript('https://cdn.jsdelivr.net/npm/liblouis/easy-api.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/liblouis-build/build-no-tables-utf16.js');
     }
-    window.liblouis.translateString(LIB_TABLE,'teste'); // 워밍업
-    liblouisOK=true;return true;
+    if(window.liblouis.enableOnDemandTableLoading) window.liblouis.enableOnDemandTableLoading(LIB_TABLES);
+    for(let i=0;i<30&&!liblouisOK;i++){try{if(window.liblouis.translateString(LIB_G1,'teste'))liblouisOK=true;}catch(e){await sleep(150);}}
+    return liblouisOK;
   }catch(e){liblouisOK=false;return false;}
 }
-// 점자 엔진 선택: 'pt'(자체 포르투갈어), 'liblouis'(표준), 'latin'(기본 라틴)
+// 점자 엔진: 'pt'(자체 grade-1), 'g2'(liblouis 약자), 'liblouis'(표준 grade-1), 'latin'(기본 라틴)
 let brailleEngine='pt';
 function stripLatin(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'');}
 const LATIN=Object.fromEntries(Object.entries(PT_LETTER).filter(([k])=>/[a-z]/.test(k)));
 function latinToBraille(t){let o='',n=false;for(const ch of stripLatin(t)){const l=ch.toLowerCase();if(/[A-Z]/.test(ch)){o+=CAPSIGN+(LATIN[l]?Bcell(LATIN[l]):SP);n=false;}else if(LATIN[l]){o+=Bcell(LATIN[l]);n=false;}else if(/[0-9]/.test(ch)){if(!n){o+=NUMSIGN;n=true;}o+=Bcell(LATIN[PT_NUM[ch]]);}else{o+=SP;n=false;}}return o;}
 function toBraille(t){
-  if(brailleEngine==='liblouis'&&liblouisOK){try{return window.liblouis.translateString(LIB_TABLE,t);}catch(e){return ptToBraille(t);}}
+  if((brailleEngine==='liblouis'||brailleEngine==='g2')&&liblouisOK){try{return window.liblouis.translateString(brailleEngine==='g2'?LIB_G2:LIB_G1,t);}catch(e){return ptToBraille(t);}}
   if(brailleEngine==='latin')return latinToBraille(t);
   return ptToBraille(t);
 }
-function engineLabel(){return brailleEngine==='liblouis'?(liblouisOK?'liblouis pt-pt-g1 (표준)':'liblouis(로드 실패→pt 폴백)'):brailleEngine==='latin'?'기본 라틴':'포르투갈어 grade-1 (자체)';}
+function engineLabel(){
+  if(brailleEngine==='g2')return liblouisOK?'liblouis pt-pt-g2 (약자)':'약자(liblouis 필요)→grade-1 폴백';
+  if(brailleEngine==='liblouis')return liblouisOK?'liblouis pt-pt-g1 (표준)':'liblouis(로드 실패)→pt 폴백';
+  if(brailleEngine==='latin')return '기본 라틴';
+  return '포르투갈어 grade-1 (자체)';
+}
 function paginate(b,n){const p=[];for(let i=0;i<b.length;i+=n)p.push(b.slice(i,i+n));return p.length?p:['⠀'.repeat(n)];}
 const brailleToHex=s=>[...s].map(c=>{const v=c.charCodeAt(0);return((v>=0x2800&&v<=0x28ff?v-0x2800:0)&0xFF).toString(16).padStart(2,'0');}).join('');
 
@@ -331,7 +337,7 @@ function selTab(t){curTab=t;renderBoard();}
 /* ===== Dot Pad panel ===== */
 function dpHTML(){return `<div class="dp" id="dp"><div class="dph">◈ <h3>Dot Pad 출력 (SDK)</h3><span style="color:#6b7682;font-size:11.5px">— <span id="dpTab"></span></span><button class="x" onclick="closeDP()">×</button></div><div class="dpbody">
   <div class="pcard"><div class="lbl">기기 연결</div><div class="prow"><select id="dpMode" onchange="setMode(this.value)"><option value="mock">Mock (시뮬)</option><option value="sdk">Dot Pad (SDK · BLE)</option></select><button class="btn" onclick="connectDP()">기기 연결</button><button class="btn" onclick="disconnectDP()">해제</button><span id="dpConn" class="conn-no">미연결</span></div><div id="dpGeom" class="blabel" style="margin-top:8px"></div></div>
-  <div class="pcard"><div class="lbl">점자 엔진</div><div class="prow"><select id="dpEngine" onchange="setEngine(this.value)"><option value="pt">Português grade-1 (자체)</option><option value="liblouis">liblouis pt-pt (표준·온라인)</option><option value="latin">기본 라틴</option></select></div><div id="dpEngTag" class="engtag"></div></div>
+  <div class="pcard"><div class="lbl">점자 엔진</div><div class="prow"><select id="dpEngine" onchange="setEngine(this.value)"><option value="pt">Português grade-1 (자체)</option><option value="g2">Português grade-2 / 약자 (liblouis)</option><option value="liblouis">liblouis pt-pt grade-1 (표준)</option><option value="latin">기본 라틴</option></select></div><div id="dpEngTag" class="engtag"></div></div>
   <div class="pcard"><div class="lbl">추출된 콘텐츠 (현재 탭)</div><div class="extract" id="dpExtract">—</div><div class="prow" id="dpImgRow" style="display:none;margin-top:8px"><span>🖼️ <span id="dpImgCap"></span></span><span class="clsbadge" id="dpCls"></span></div></div>
   <button class="runbtn" onclick="runDP()">▶ 변환 · Dot Pad 출력</button>
   <button class="btn" onclick="loadDtms()">＋ 실제 .dtms 촉각 페이지 출력 (page_10)</button>
@@ -346,7 +352,7 @@ function refreshEngTag(){const a=$('#dpEngTag');if(a)a.textContent='현재 엔�
 function openDP(){$('#dpTab').textContent=curTab;$('#dpEngine').value=brailleEngine;refreshEngTag();prepDP();$('#dp').classList.add('open');}
 function closeDP(){const d=$('#dp');if(d)d.classList.remove('open');}
 function setMode(v){mode=v;adapter=Adapter[v];setConn('미연결','conn-no');$('#dpGeom').textContent='';}
-async function setEngine(v){brailleEngine=v;refreshEngTag();if(v==='liblouis'){status('liblouis 로드 중…');const ok=await initLiblouis();refreshEngTag();status(ok?'✅ liblouis pt-pt-g1 준비됨':'⚠ liblouis 로드 실패 — 포르투갈어 자체 엔진으로 폴백');}}
+async function setEngine(v){brailleEngine=v;refreshEngTag();if(v==='liblouis'||v==='g2'){status((v==='g2'?'약자(grade-2) ':'')+'liblouis 로드 중…');const ok=await initLiblouis();refreshEngTag();status(ok?('✅ '+engineLabel()+' 준비됨'):'⚠ liblouis 로드 실패 — 자체 엔진으로 폴백');}}
 function prepDP(){const pl=tabData(curTab).dp;$('#dpExtract').textContent=pl.text.join('  /  ');const row=$('#dpImgRow');if(pl.image){row.style.display='flex';$('#dpImgCap').textContent=pl.image.caption;const c=$('#dpCls');const m=pl.image.classify==='auto'?['cls-auto','① 자동']:pl.image.classify==='manual'?['cls-manual','③ 수동 필요']:['cls-review','② 자동 + 교사검수'];c.className='clsbadge '+m[0];c.textContent=m[1];}else row.style.display='none';}
 async function connectDP(){try{adapter=Adapter[mode];status('연결 시도…');const g=await adapter.connect();setConn('연결됨: '+(adapter.name||'기기'),'conn-ok');$('#dpGeom').textContent=`형상: 그래픽 ${g.cols}×${g.rows}셀 (${g.cols*2}×${g.rows*4}핀) · 점자 ${g.braille}셀`;status('✅ 연결 완료');}catch(e){setConn('실패','conn-err');status('연결 실패: '+e.message);}}
 function disconnectDP(){if(adapter.disconnect)adapter.disconnect();setConn('미연결','conn-no');$('#dpGeom').textContent='';status('해제됨');}
@@ -354,7 +360,7 @@ let dpPages=['⠀'.repeat(8)],dpIdx=0;
 function showPage(){$('#dpBraille').textContent=(dpPages[dpIdx]||'').padEnd(8,'⠀');}
 function dpPage(d){dpIdx=Math.max(0,Math.min(dpPages.length-1,dpIdx+d));showPage();if(adapter.connected)adapter.sendText(dpPages[dpIdx]);status(`점자 ${dpIdx+1}/${dpPages.length}p`);}
 function dpRead(){status('🔊 현재 점자 셀 음성 읽기 (TTS 연동 예정)');}
-async function runDP(){const pl=tabData(curTab).dp;const g=adapter.geom||{cols:30,rows:10,braille:20};if(!adapter.connected&&mode==='mock'){await adapter.connect();setConn('연결됨: Mock Dot Pad','conn-ok');}if(brailleEngine==='liblouis'&&!liblouisOK)await initLiblouis();refreshEngTag();status('① 추출 → ② 변환 …');await sleep(400);const full=pl.text.map(toBraille).join('⠀⠀');dpPages=paginate(full,g.braille);dpIdx=0;showPage();if(adapter.connected)await adapter.sendText(dpPages[0]);let info='';if(pl.image){const W=g.cols*2,H=g.rows*4;const svgEl=document.getElementById(pl.image.svgId);const bits=svgEl?await svgToBits(svgEl,W,H):fallback(W,H);renderGrid($('#dpGrid'),bits,W,H);const hex=bitsToGraphicHex(bits,W,g.cols,g.rows);if(adapter.connected)await adapter.sendGraphic(hex);$('#dpAlt').textContent=pl.image.alt;$('#dpAltCard').style.display='block';info=` · 촉각 ${g.cols}×${g.rows}셀(${hex.length/2}B) · [${pl.image.classify==='auto'?'자동':pl.image.classify==='manual'?'수동':'자동+검수'}]`;}else{renderGrid($('#dpGrid'),new Uint8Array(g.cols*2*g.rows*4),g.cols*2,g.rows*4);$('#dpAltCard').style.display='none';info=' · 텍스트 자동';}const dev=adapter.connected?((mode==='sdk'?'실기기(SDK)':'Mock')+' 출력 완료'):'미연결(미리보기)';status(`✅ 점자 ${dpPages.length}p [${engineLabel()}]${info} · ${dev}`);}
+async function runDP(){const pl=tabData(curTab).dp;const g=adapter.geom||{cols:30,rows:10,braille:20};if(!adapter.connected&&mode==='mock'){await adapter.connect();setConn('연결됨: Mock Dot Pad','conn-ok');}if((brailleEngine==='liblouis'||brailleEngine==='g2')&&!liblouisOK)await initLiblouis();refreshEngTag();status('① 추출 → ② 변환 …');await sleep(400);const full=pl.text.map(toBraille).join('⠀⠀');dpPages=paginate(full,g.braille);dpIdx=0;showPage();if(adapter.connected)await adapter.sendText(dpPages[0]);let info='';if(pl.image){const W=g.cols*2,H=g.rows*4;const svgEl=document.getElementById(pl.image.svgId);const bits=svgEl?await svgToBits(svgEl,W,H):fallback(W,H);renderGrid($('#dpGrid'),bits,W,H);const hex=bitsToGraphicHex(bits,W,g.cols,g.rows);if(adapter.connected)await adapter.sendGraphic(hex);$('#dpAlt').textContent=pl.image.alt;$('#dpAltCard').style.display='block';info=` · 촉각 ${g.cols}×${g.rows}셀(${hex.length/2}B) · [${pl.image.classify==='auto'?'자동':pl.image.classify==='manual'?'수동':'자동+검수'}]`;}else{renderGrid($('#dpGrid'),new Uint8Array(g.cols*2*g.rows*4),g.cols*2,g.rows*4);$('#dpAltCard').style.display='none';info=' · 텍스트 자동';}const dev=adapter.connected?((mode==='sdk'?'실기기(SDK)':'Mock')+' 출력 완료'):'미연결(미리보기)';status(`✅ 점자 ${dpPages.length}p [${engineLabel()}]${info} · ${dev}`);}
 async function loadDtms(){try{status('page_10.dtms 로드 중…');const j=await fetch('./page_10.dtms').then(r=>r.json());const it=(j.items||[]).find(x=>x.graphic&&x.graphic.data)||j.items[0];const hex=it.graphic.data;const cols=30,rows=10;const{bits,w,h}=graphicHexToBits(hex,cols,rows);renderGrid($('#dpGrid'),bits,w,h);if(adapter.connected)await adapter.sendGraphic(hex);$('#dpAlt').textContent='실제 .dtms 촉각 페이지 ('+(j.title||'page_10')+', '+j.device+')';$('#dpAltCard').style.display='block';status(`✅ .dtms 출력 — ${hex.length/2}B (${cols}×${rows}셀) · ${adapter.connected?'기기 전송':'미리보기'}`);}catch(e){status('.dtms 로드 실패: '+e.message);}}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 
