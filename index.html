@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aprendiz × Dot Pad — SDK 연동 데모</title>
+<style>
+  :root{--purple:#7A2BEE;--purple-deep:#6A1FD6;--magenta:#E0249A;--ink:#20242A;--muted:#6B7280;--line:#ECECF1;--bg:#FBFBFD;--purple-soft:#F3ECFF;--green:#1FB573;--blue-soft:#E9F2FE;--pin:#FFD34D;--pinoff:#39414C;}
+  *{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  .abtop{display:flex;align-items:center;gap:14px;padding:13px 24px;border-bottom:1px solid var(--line);background:#fff}
+  .abtop .am{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--magenta),var(--purple));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .abtop .at{font-size:19px;font-weight:800}
+  .abtop .sp{margin-left:auto;color:var(--muted);font-size:12px}
+  .abtabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid var(--line);background:#fff}
+  .abtabs .t{padding:12px 2px;font-size:14px;color:#4B5159;border-bottom:2px solid transparent;cursor:pointer}
+  .abtabs .t.active{color:var(--purple);border-color:var(--purple);font-weight:600}
+  .lesson{max-width:680px;margin:26px auto 120px;padding:0 20px}
+  .h2grad{font-size:27px;font-weight:800;background:linear-gradient(90deg,var(--purple),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 18px}
+  .goalbox{background:var(--purple-soft);border-radius:14px;padding:16px 20px}
+  .goalbox .gt{font-weight:700;margin-bottom:10px}
+  .goalbox ul,.kbox ul{margin:0;padding-left:18px;color:#3D424A;font-size:14px}.goalbox li,.kbox li{margin:7px 0}
+  .blockh{font-size:20px;font-weight:800;margin:28px 0 14px;padding-left:12px;border-left:4px solid var(--purple)}
+  .para{color:#2F343B;font-size:15px;line-height:1.7;margin:14px 0}
+  .hl{background:#EEDBFB;color:var(--purple-deep);border-radius:5px;padding:1px 5px;font-weight:600}
+  table.cmp{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0}
+  table.cmp th{text-align:left;color:var(--purple-deep);font-weight:700;font-size:13.5px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  table.cmp td{padding:11px 14px;font-size:14px;border-bottom:1px solid #F4F4F7}
+  .kbox{background:var(--blue-soft);border-radius:14px;padding:16px 20px;margin-top:14px}
+  .figure{margin:18px 0;text-align:center}.figure svg{max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .figcap{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .fab{position:fixed;right:24px;bottom:22px;z-index:60;background:linear-gradient(135deg,#1f2937,#0f1216);color:#ffd34d;border:0;border-radius:30px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+  .dp{position:fixed;right:0;top:0;height:100vh;width:440px;max-width:96vw;background:#11151a;color:#e7edf3;z-index:70;transform:translateX(100%);transition:transform .28s;box-shadow:-10px 0 40px rgba(0,0,0,.4);display:flex;flex-direction:column;font-size:13.5px}
+  .dp.open{transform:none}
+  .dph{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid #232a32}.dph h3{margin:0;font-size:15px}.dph .x{margin-left:auto;background:none;border:0;color:#93a0ad;font-size:20px;cursor:pointer}
+  .dpbody{overflow:auto;padding:15px 18px;display:flex;flex-direction:column;gap:13px}
+  .card{background:#171c22;border:1px solid #232a32;border-radius:12px;padding:12px 14px}
+  .lbl{color:#8a96a3;font-size:11px;margin-bottom:8px;letter-spacing:.03em}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select,.btn{background:#1e242c;color:#e7edf3;border:1px solid #2a323c;border-radius:7px;padding:8px 10px;font-size:12.5px;cursor:pointer}
+  .btn:hover{border-color:#ffd34d}
+  .extract{font-size:12.5px;color:#c7d0d9;max-height:110px;overflow:auto;line-height:1.5}
+  .clsbadge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px}.cls-auto{background:#123a2a;color:#39d98a}.cls-review{background:#3a3413;color:#ffd34d}.cls-manual{background:#3a1313;color:#ff8a8a}
+  .gridwrap{background:#0a0d11;border-radius:10px;padding:10px;display:flex;justify-content:center;overflow:auto}
+  .pingrid{display:grid;gap:2px}.pin{width:4px;height:4px;border-radius:50%;background:var(--pinoff)}.pin.on{background:var(--pin);box-shadow:0 0 4px rgba(255,211,77,.5)}
+  .braille{font-size:24px;letter-spacing:2px;color:#ffd34d;min-height:32px;word-break:break-all}
+  .blabel{color:#8a96a3;font-size:10.5px;margin-bottom:6px}
+  .alt{font-size:12.5px;color:#c7d0d9;line-height:1.55}.alt b{color:#39d98a}
+  .status{color:#8a96a3;font-size:11.5px;min-height:15px;white-space:pre-wrap}
+  .keys{display:flex;gap:6px;margin-top:8px}.key{flex:1;text-align:center;background:#1e242c;border:1px solid #2a323c;border-radius:7px;padding:7px;font-size:11px;color:#93a0ad;cursor:pointer}.key:hover{border-color:#ffd34d;color:#fff}
+  .runbtn{background:linear-gradient(135deg,var(--magenta),var(--purple));color:#fff;border:0;border-radius:9px;padding:11px;font-weight:700;cursor:pointer;font-size:13.5px}
+  .conn-ok{color:#39d98a}.conn-no{color:#8a96a3}.conn-err{color:#ff8a8a}
+  .warn{color:#ffb86b;font-size:11px;margin-top:6px}
+  .note{position:fixed;left:14px;bottom:10px;color:#aab2bd;font-size:11px;background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+</style>
+</head>
+<body>
+  <div class="abtop"><span class="am">A</span><span class="at">Relações Ecológicas I</span><span class="sp">Aprendiz Inteligente · Dot Pad SDK 3.0.0 연동</span></div>
+  <div class="abtabs" id="tabs"></div>
+  <div class="lesson" id="lesson"></div>
+  <button class="fab" onclick="openDP()">◈ Dot Pad 출력</button>
+
+  <div class="dp" id="dp">
+    <div class="dph">◈ <h3>Dot Pad 출력 (SDK 연동)</h3><span style="color:#6b7682;font-size:11.5px">— <span id="dpTab"></span></span><button class="x" onclick="closeDP()">×</button></div>
+    <div class="dpbody">
+      <div class="card"><div class="lbl">기기 연결</div>
+        <div class="row">
+          <select id="dpMode"><option value="mock">Mock (시뮬)</option><option value="sdk">Dot Pad (SDK · BLE)</option></select>
+          <button class="btn" onclick="connectDP()">기기 연결</button>
+          <button class="btn" onclick="disconnectDP()">해제</button>
+          <span id="dpConn" class="conn-no">미연결</span>
+        </div>
+        <div id="dpGeom" class="blabel" style="margin-top:8px"></div>
+        <div id="dpInsecure" class="warn" style="display:none">⚠ Web Bluetooth + ES모듈은 https/localhost에서만 동작합니다. 이 폴더에서 <code>python3 -m http.server 8000</code> 후 http://localhost:8000/aprendiz-dotpad-sdk.html 로 여세요.</div>
+      </div>
+      <div class="card"><div class="lbl">추출된 콘텐츠 (현재 탭)</div><div class="extract" id="dpExtract">—</div>
+        <div class="row" id="dpImgRow" style="display:none;margin-top:8px"><span>🖼️ <span id="dpImgCap"></span></span><span class="clsbadge" id="dpCls"></span></div></div>
+      <button class="runbtn" onclick="runDP()">▶ 변환 · Dot Pad 출력</button>
+      <button class="btn" onclick="loadDtms()">＋ 실제 .dtms 촉각 페이지 출력 (page_10)</button>
+      <div class="card"><div class="lbl">DOT PAD — 촉각 그래픽 (graphic frame)</div><div class="gridwrap"><div class="pingrid" id="dpGrid"></div></div></div>
+      <div class="card"><div class="blabel">점자 라인 (text / braille)</div><div class="braille" id="dpBraille">⠀⠀⠀⠀⠀⠀⠀⠀</div>
+        <div class="keys"><div class="key" onclick="dpPage(-1)">◀ 이전</div><div class="key" onclick="dpPage(1)">다음 ▶</div><div class="key" onclick="dpRead()">🔊 읽기</div></div></div>
+      <div class="card" id="dpAltCard" style="display:none"><div class="lbl">대체텍스트 (AI 생성)</div><div class="alt" id="dpAlt"></div></div>
+      <div class="status" id="dpStatus">대기 중 — 연결 후 [변환·출력]</div>
+    </div>
+  </div>
+  <div class="note">SDK 연동 데모 · DotPadSDK-3.0.0.js import · 실기기 출력은 localhost+Chrome 필요</div>
+
+<script type="module">
+import { DotPadSDK, DotPadScanner, DisplayMode, KeyCodes, DataCodes } from './DotPadSDK-3.0.0.js';
+
+/* ===== content (관찰 기반) ===== */
+const ecoSVG=`<svg id="ecoDiagram" width="560" height="200" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/>
+  <circle cx="78" cy="80" r="10" fill="#000"/><rect x="70" y="110" width="16" height="16" fill="#000"/><circle cx="122" cy="92" r="13" fill="#000"/>
+  <circle cx="280" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/>
+  <polygon points="246,142 272,78 298,142" fill="#000"/><polygon points="280,142 302,86 324,142" fill="#000"/><circle cx="314" cy="68" r="10" fill="#000"/>
+  <circle cx="460" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/>
+  <line x1="460" y1="40" x2="460" y2="170" stroke="#333" stroke-width="3"/>
+  <rect x="408" y="80" width="40" height="10" fill="#000"/><rect x="408" y="100" width="40" height="10" fill="#000"/><rect x="472" y="80" width="40" height="10" fill="#000"/><rect x="472" y="100" width="40" height="10" fill="#000"/></svg>`;
+const TABS={
+  Meta:{ html:`<div class="h2grad">Relações Ecológicas I</div><div class="goalbox"><div class="gt">◎ O que você vai aprender</div><ul><li>Entender o que é um ecossistema.</li><li>Identificar fatores bióticos e abióticos.</li><li>Como a cadeia alimentar mostra o fluxo de energia.</li></ul></div><p class="para">Ninguém vive sozinho em um <span class="hl">ecossistema</span>. As relações entre os seres vivos fazem toda a diferença.</p>`,
+    dp:{text:["Relacoes Ecologicas I","O que voce vai aprender","Entender o que e um ecossistema","Identificar fatores bioticos e abioticos"],image:null}},
+  Conceito:{ html:`<div class="h2grad">Relações Ecológicas I</div><div class="blockh">Ecossistema: onde tudo se conecta</div><p class="para">Um <span class="hl">ecossistema</span> junta uma <span class="hl">comunidade</span> de seres vivos com o ambiente físico.</p><table class="cmp"><tr><th>🍃 Fatores bióticos</th><th>☀ Fatores abióticos</th></tr><tr><td>Plantas</td><td>Água</td></tr><tr><td>Animais</td><td>Luz</td></tr><tr><td>Microrganismos</td><td>Minerais do solo</td></tr></table><div class="kbox"><b>🔬 Ideia-chave</b><ul><li>Parte viva: plantas, animais, microrganismos</li><li>Parte física: água, luz, gases, minerais</li></ul></div>`,
+    dp:{text:["Ecossistema: onde tudo se conecta","Fatores bioticos: plantas, animais, microrganismos","Fatores abioticos: agua, luz, minerais","Ideia-chave: parte viva e fisica se influenciam"],image:null}},
+  Explorar:{ html:`<div class="h2grad">Relações Ecológicas I — Explorar</div><div class="blockh">Saberes que mudaram a história</div><p class="para">A nossa sobrevivência depende de <span class="hl">ecossistemas</span> saudáveis. <span class="hl">Ecologia</span>: ninguém existe isolado.</p><div class="figure">${ecoSVG}<div class="figcap">Figura. Níveis de organização ecológica e componentes do ecossistema.</div></div>`,
+    dp:{text:["Relacoes Ecologicas I Explorar","Saberes que mudaram a historia","Nossa sobrevivencia depende de ecossistemas saudaveis"],
+      image:{caption:"Níveis de organização ecológica",alt:"Três círculos: níveis de organização (sol, planta, animal); ecossistema (montanhas e árvores); componentes — fatores bióticos e abióticos.",classify:"review",svgId:"ecoDiagram"}}}
+};
+
+/* ===== Braille (Unicode, PoC grade-1 latin) ===== */
+const Bcell=d=>String.fromCharCode(0x2800+d.reduce((a,b)=>a|1<<(b-1),0));
+const Bmap={a:[1],b:[1,2],c:[1,4],d:[1,4,5],e:[1,5],f:[1,2,4],g:[1,2,4,5],h:[1,2,5],i:[2,4],j:[2,4,5],k:[1,3],l:[1,2,3],m:[1,3,4],n:[1,3,4,5],o:[1,3,5],p:[1,2,3,4],q:[1,2,3,4,5],r:[1,2,3,5],s:[2,3,4],t:[2,3,4,5],u:[1,3,6],v:[1,2,3,6],w:[2,4,5,6],x:[1,3,4,6],y:[1,3,4,5,6],z:[1,3,5,6]};
+const Bnum={'1':'a','2':'b','3':'c','4':'d','5':'e','6':'f','7':'g','8':'h','9':'i','0':'j'};
+const NS=Bcell([3,4,5,6]),CAP=Bcell([6]);
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function toBraille(t){let o='',n=false;for(const ch of strip(t)){if(/[A-Z]/.test(ch)){o+=CAP+Bcell(Bmap[ch.toLowerCase()]);n=false;}else if(/[a-z]/.test(ch)){o+=Bcell(Bmap[ch]);n=false;}else if(/[0-9]/.test(ch)){if(!n){o+=NS;n=true;}o+=Bcell(Bmap[Bnum[ch]]);}else{o+='⠀';n=false;}}return o;}
+function paginate(b,n){const p=[];for(let i=0;i<b.length;i+=n)p.push(b.slice(i,i+n));return p.length?p:['⠀'.repeat(n)];}
+// 점자 문자열 -> SDK 텍스트 hex (셀당 1바이트, Unicode 점자 하위 8비트)
+const brailleToHex=s=>[...s].map(c=>((c.charCodeAt(0)-0x2800)&0xFF).toString(16).padStart(2,'0')).join('');
+
+/* ===== Tactile: SVG -> bits(w*h) -> graphic hex ===== */
+// 셀=2x4핀. 도트번호 1..8 비트(Unicode 점자와 동일): 1=(0,0)2=(0,1)3=(0,2)4=(1,0)5=(1,1)6=(1,2)7=(0,3)8=(1,3)
+const DOTS=[[0,0,1],[0,1,2],[0,2,3],[1,0,4],[1,1,5],[1,2,6],[0,3,7],[1,3,8]];
+function bitsToGraphicHex(bits,w,cols,rows){let hex='';for(let cr=0;cr<rows;cr++)for(let cc=0;cc<cols;cc++){let byte=0;const x0=cc*2,y0=cr*4;for(const[dx,dy,n]of DOTS){if(bits[(y0+dy)*w+(x0+dx)])byte|=1<<(n-1);}hex+=byte.toString(16).padStart(2,'0');}return hex;}
+function graphicHexToBits(hex,cols,rows){const w=cols*2,h=rows*4,bits=new Uint8Array(w*h);for(let i=0;i<cols*rows;i++){const byte=parseInt(hex.substr(i*2,2),16);const cr=Math.floor(i/cols),cc=i%cols,x0=cc*2,y0=cr*4;for(const[dx,dy,n]of DOTS){if(byte&1<<(n-1))bits[(y0+dy)*w+(x0+dx)]=1;}}return{bits,w,h};}
+function otsu(g){const h=new Array(256).fill(0);for(const v of g)h[v]++;const tot=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,mx=0,th=120;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)**2;if(b>mx){mx=b;th=i;}}return th;}
+function svgToBits(svgEl,w,h){return new Promise(res=>{try{
+  const xml=new XMLSerializer().serializeToString(svgEl);
+  const img=new Image();
+  img.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;x.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);const d=x.getImageData(0,0,w,h).data,g=new Uint8ClampedArray(w*h);for(let i=0;i<w*h;i++)g[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)|0;const th=otsu(g),b=new Uint8Array(w*h);for(let i=0;i<w*h;i++)b[i]=g[i]<th-6?1:0;res(b);}catch(e){res(fallback(w,h));}};
+  img.onerror=()=>res(fallback(w,h));
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}catch(e){res(fallback(w,h));}});}
+function fallback(w,h){const b=new Uint8Array(w*h);const cs=[[w*0.2,h/2,h*0.42],[w*0.5,h/2,h*0.42],[w*0.8,h/2,h*0.42]];for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(const[cx,cy,r]of cs)if(Math.abs(Math.hypot(x-cx,y-cy)-r)<0.9)b[y*w+x]=1;return b;}
+function renderGrid(host,bits,w,h){host.style.gridTemplateColumns=`repeat(${w},4px)`;host.innerHTML='';for(let i=0;i<w*h;i++){const d=document.createElement('div');d.className='pin'+(bits[i]?' on':'');host.appendChild(d);}}
+
+/* ===== SDK adapter ===== */
+const sdk=new DotPadSDK(), scanner=new DotPadScanner();
+let sdkDevice=null, sdkReady=false;
+sdk.setCallBack((dev,code,msg)=>{
+  if(code===DataCodes.Connected){sdkReady=true;}
+  if(code===DataCodes.Disconnected){sdkReady=false;sdkDevice=null;setConn('미연결','conn-no');}
+}, (dev,key,msg)=>onKey(key,msg));
+function onKey(key,msg){
+  status('⌨ 기기 키: '+key+(msg?(' ('+msg+')'):''));
+  if(key===KeyCodes.PanningRight) dpPage(1);
+  else if(key===KeyCodes.PanningLeft) dpPage(-1);
+}
+const Adapter={
+  mock:{connected:false,name:'Mock Dot Pad',geom:{cols:30,rows:10,braille:20},
+    async connect(){await sleep(300);this.connected=true;return this.geom;},
+    disconnect(){this.connected=false;}, async sendText(){await sleep(40);}, async sendGraphic(){await sleep(80);}},
+  sdk:{get connected(){return !!sdkDevice;}, name:'',geom:{cols:30,rows:10,braille:20},
+    async connect(){
+      const d=await scanner.startBleScan(); if(!d) throw new Error('기기 선택 취소(또는 DotPad 미발견)');
+      sdkDevice=await sdk.connectBleDevice(d); if(!sdkDevice) throw new Error('GATT 연결 실패');
+      this.name=(d.name||'DotPad');
+      for(let i=0;i<40&&!sdkReady;i++) await sleep(100); // BoardInfo(Connected) 대기 ~4s
+      this.geom={cols:sdkDevice.numberCellColumns,rows:sdkDevice.numberCellRows,braille:sdkDevice.numberBrailleCellColumns};
+      if(!sdkReady) status('⚠ 보드정보 미수신 — 기본 형상으로 진행');
+      return this.geom;
+    },
+    disconnect(){ if(sdkDevice) sdk.disconnect(sdkDevice); sdkDevice=null; sdkReady=false; },
+    async sendText(braille){ sdk.displayTextData(brailleToHex(braille), sdkDevice, DisplayMode.TextMode); },
+    async sendGraphic(hex){ sdk.displayGraphicData(hex, sdkDevice, DisplayMode.GraphicMode); }
+  }
+};
+let mode='mock', adapter=Adapter.mock;
+
+/* ===== UI ===== */
+const $=s=>document.querySelector(s);
+let curTab='Explorar';
+function renderTabs(){$('#tabs').innerHTML=Object.keys(TABS).map(t=>`<div class="t ${t===curTab?'active':''}" data-t="${t}">${t}</div>`).join('');
+  $('#tabs').querySelectorAll('.t').forEach(e=>e.onclick=()=>{curTab=e.dataset.t;renderTabs();$('#lesson').innerHTML=TABS[curTab].html;if($('#dp').classList.contains('open'))prepDP();});}
+function status(s){const e=$('#dpStatus');if(e)e.textContent=s;}
+function setConn(t,c){const e=$('#dpConn');e.textContent=t;e.className=c;}
+
+window.openDP=()=>{$('#dpTab').textContent=curTab;prepDP();$('#dp').classList.add('open');};
+window.closeDP=()=>$('#dp').classList.remove('open');
+window.setModeSel=()=>{};
+$('#dpMode').onchange=e=>{mode=e.target.value;adapter=Adapter[mode];setConn('미연결','conn-no');$('#dpGeom').textContent='';$('#dpInsecure').style.display=(mode==='sdk'&&location.protocol==='file:')?'block':'none';};
+
+function prepDP(){const pl=TABS[curTab].dp;$('#dpExtract').textContent=pl.text.join('  /  ');const row=$('#dpImgRow');
+  if(pl.image){row.style.display='flex';$('#dpImgCap').textContent=pl.image.caption;const c=$('#dpCls');const m=pl.image.classify==='auto'?['cls-auto','① 자동']:pl.image.classify==='manual'?['cls-manual','③ 수동 필요']:['cls-review','② 자동 + 교사검수'];c.className='clsbadge '+m[0];c.textContent=m[1];}else row.style.display='none';}
+
+window.connectDP=async()=>{try{adapter=Adapter[mode];status('연결 시도…');const g=await adapter.connect();
+  setConn('연결됨: '+(adapter.name||'기기'),'conn-ok');$('#dpGeom').textContent=`형상: 그래픽 ${g.cols}×${g.rows}셀 (${g.cols*2}×${g.rows*4}핀) · 점자 ${g.braille}셀`;status('✅ 연결 완료');
+}catch(e){setConn('실패','conn-err');status('연결 실패: '+e.message);}};
+window.disconnectDP=()=>{adapter.disconnect&&adapter.disconnect();setConn('미연결','conn-no');$('#dpGeom').textContent='';status('해제됨');};
+
+let dpPages=['⠀'.repeat(8)],dpIdx=0;
+function showPage(){$('#dpBraille').textContent=(dpPages[dpIdx]||'').padEnd(8,'⠀');}
+window.dpPage=d=>{dpIdx=Math.max(0,Math.min(dpPages.length-1,dpIdx+d));showPage();if(adapter.connected)adapter.sendText(dpPages[dpIdx]);status(`점자 ${dpIdx+1}/${dpPages.length}p`);};
+window.dpRead=()=>status('🔊 현재 점자 셀 음성 읽기 (TTS 연동 예정)');
+
+window.runDP=async()=>{
+  const pl=TABS[curTab].dp;const g=adapter.geom||{cols:30,rows:10,braille:20};
+  if(!adapter.connected&&mode==='mock'){await adapter.connect();setConn('연결됨: Mock Dot Pad','conn-ok');}
+  status('① 추출 → ② 변환 …');await sleep(400);
+  // text -> braille line
+  const full=pl.text.map(toBraille).join('⠀⠀');dpPages=paginate(full,g.braille);dpIdx=0;showPage();
+  if(adapter.connected) await adapter.sendText(dpPages[0]);
+  // image -> graphic
+  let info='';
+  if(pl.image){const W=g.cols*2,H=g.rows*4;const svgEl=document.getElementById(pl.image.svgId);
+    const bits=svgEl?await svgToBits(svgEl,W,H):fallback(W,H);
+    renderGrid($('#dpGrid'),bits,W,H);
+    const hex=bitsToGraphicHex(bits,W,g.cols,g.rows);
+    if(adapter.connected) await adapter.sendGraphic(hex);
+    $('#dpAlt').textContent=pl.image.alt;$('#dpAltCard').style.display='block';
+    info=` · 촉각 ${g.cols}×${g.rows}셀(${hex.length/2}B) · 분류[${pl.image.classify==='auto'?'자동':pl.image.classify==='manual'?'수동':'자동+검수'}]`;
+  } else {renderGrid($('#dpGrid'),new Uint8Array(g.cols*2*g.rows*4),g.cols*2,g.rows*4);$('#dpAltCard').style.display='none';info=' · 텍스트 자동';}
+  const dev=adapter.connected?((mode==='sdk'?'실기기(SDK)':'Mock')+' 출력 완료'):'미연결(미리보기만)';
+  status(`✅ 점자 ${dpPages.length}p${info} · ${dev}`);
+};
+
+window.loadDtms=async()=>{
+  try{status('page_10.dtms 로드 중…');const j=await fetch('./page_10.dtms').then(r=>r.json());
+    const it=(j.items||[]).find(x=>x.graphic&&x.graphic.data)||j.items[0];const hex=it.graphic.data;
+    const cols=30,rows=10;const{bits,w,h}=graphicHexToBits(hex,cols,rows);renderGrid($('#dpGrid'),bits,w,h);
+    if(adapter.connected)await adapter.sendGraphic(hex);
+    $('#dpAlt').textContent='실제 .dtms 촉각 페이지 ('+(j.title||'page_10')+', '+j.device+')';$('#dpAltCard').style.display='block';
+    status(`✅ .dtms 그래픽 출력 — ${hex.length/2}B (${cols}×${rows}셀) · ${adapter.connected?'기기 전송':'미리보기'}`);
+  }catch(e){status('.dtms 로드 실패: '+e.message+' (localhost에서 열어야 fetch 가능)');}
+};
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+/* init */
+renderTabs();$('#lesson').innerHTML=TABS[curTab].html;
+if(location.protocol==='file:'){const w=$('#dpInsecure');}
+</script>
+</body>
+</html>
