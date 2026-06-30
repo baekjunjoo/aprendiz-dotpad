@@ -266,8 +266,12 @@ async function initLiblouis(){
       await loadScript('https://cdn.jsdelivr.net/npm/liblouis/easy-api.js');
       await loadScript('https://cdn.jsdelivr.net/npm/liblouis-build/build-no-tables-utf16.js');
     }
-    if(window.liblouis.enableOnDemandTableLoading) window.liblouis.enableOnDemandTableLoading(LIB_TABLES);
-    for(let i=0;i<30&&!liblouisOK;i++){try{if(window.liblouis.translateString(LIB_G1,'teste'))liblouisOK=true;}catch(e){await sleep(150);}}
+    const l=window.liblouis;const FS=l.getFilesystem();const dir=((l.getDataPath&&l.getDataPath())||'/');const dp=dir.endsWith('/')?dir:dir+'/';
+    // 메인스레드는 on-demand 미지원 → 테이블 파일 + include 의존성을 직접 FS에 주입
+    const got={};
+    async function grab(name){if(got[name])return;got[name]=1;let t=null;try{t=await fetch(LIB_TABLES+name).then(r=>r.ok?r.text():null);}catch(e){}if(t==null)return;try{FS.writeFile(dp+name,t);}catch(e){try{FS.writeFile('/'+name,t);}catch(e2){}}for(const m of [...t.matchAll(/^\s*include\s+([^\s#]+)/gmi)])await grab(m[1]);}
+    await grab('unicode.dis');await grab('pt-pt-g1.utb');await grab('pt-pt-g2.ctb');
+    if(l.translateString(LIB_G1,'teste'))liblouisOK=true;
     return liblouisOK;
   }catch(e){liblouisOK=false;return false;}
 }
