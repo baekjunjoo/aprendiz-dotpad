@@ -45,7 +45,7 @@
   .bottom{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:8px}
   table.rec{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   table.rec th{text-align:left;color:var(--muted2);font-weight:500;font-size:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
-  table.rec td{padding:14px 16px;font-size:13.5px;border-bottom:1px solid #F4F4F7}table.rec tr:last-child td{border-bottom:0}
+  table.rec td{padding:14px 16px;font-size:13.5px;border-bottom:1px solid #F4F4F7;cursor:pointer}table.rec tr:last-child td{border-bottom:0}table.rec tbody tr:hover td{background:#FAF7FF}
   .empty{display:flex;align-items:center;justify-content:center;height:150px;color:var(--muted);font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:12px}
   .libtop{display:flex;align-items:center;gap:14px;margin-bottom:16px}
   .filter{display:flex;align-items:center;gap:7px;background:var(--chip);color:var(--purple-deep);border:1px solid #E2D4FB;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;position:relative}
@@ -78,7 +78,6 @@
   table.cmp{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0}table.cmp caption{caption-side:top;text-align:left;color:var(--muted);font-size:12.5px;padding:12px 14px}table.cmp th{text-align:left;color:var(--purple-deep);font-weight:700;font-size:13.5px;padding:10px 14px;border-bottom:1px solid var(--line)}table.cmp td{padding:12px 14px;font-size:14px;border-bottom:1px solid #F4F4F7}
   .kbox{background:var(--blue-soft);border-radius:14px;padding:18px 22px;margin-top:16px}.kbox .gt{font-weight:700;display:flex;gap:8px;margin-bottom:10px}
   .figure{margin:18px 0;text-align:center}.figure svg{max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}.figcap{color:var(--muted);font-size:12.5px;margin-top:8px}
-  .faq{border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin:10px 0;font-size:14px;color:#3D424A}
   .fab{position:fixed;right:26px;bottom:24px;z-index:60;background:linear-gradient(135deg,#1f2937,#0f1216);color:#ffd34d;border:0;border-radius:30px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.3)}
   .dp{position:fixed;right:0;top:0;height:100vh;width:440px;max-width:96vw;background:#11151a;color:#e7edf3;z-index:70;transform:translateX(100%);transition:transform .28s;box-shadow:-10px 0 40px rgba(0,0,0,.4);display:flex;flex-direction:column;font-size:13.5px}.dp.open{transform:none}
   .dph{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid #232a32}.dph h3{margin:0;font-size:15px}.dph .x{margin-left:auto;background:none;border:0;color:#93a0ad;font-size:20px;cursor:pointer}
@@ -91,10 +90,11 @@
   .gridwrap{background:#0a0d11;border-radius:10px;padding:10px;display:flex;justify-content:center;overflow:auto}.pingrid{display:grid;gap:2px}.pin{width:4px;height:4px;border-radius:50%;background:var(--pinoff)}.pin.on{background:var(--pin);box-shadow:0 0 4px rgba(255,211,77,.5)}
   .braille{font-size:24px;letter-spacing:2px;color:#ffd34d;min-height:32px;word-break:break-all}.blabel{color:#8a96a3;font-size:10.5px;margin-bottom:6px}
   .alt{font-size:12.5px;color:#c7d0d9;line-height:1.55}.alt b{color:#39d98a}
+  .engtag{font-size:10.5px;color:#8a96a3;margin-top:6px}
   .status{color:#8a96a3;font-size:11.5px;min-height:15px;white-space:pre-wrap}
   .keys{display:flex;gap:6px;margin-top:8px}.key{flex:1;text-align:center;background:#1e242c;border:1px solid #2a323c;border-radius:7px;padding:7px;font-size:11px;color:#93a0ad;cursor:pointer}.key:hover{border-color:#ffd34d;color:#fff}
   .runbtn{background:linear-gradient(135deg,var(--magenta),var(--purple));color:#fff;border:0;border-radius:9px;padding:11px;font-weight:700;cursor:pointer;font-size:13.5px}
-  .conn-ok{color:#39d98a}.conn-no{color:#8a96a3}.conn-err{color:#ff8a8a}.warn{color:#ffb86b;font-size:11px;margin-top:6px}
+  .conn-ok{color:#39d98a}.conn-no{color:#8a96a3}.conn-err{color:#ff8a8a}
   .note{max-width:1320px;margin:0 auto;padding:10px 30px;color:var(--muted2);font-size:11.5px}
   @media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}}
 </style>
@@ -122,31 +122,167 @@
 <script type="module">
 import { DotPadSDK, DotPadScanner, DisplayMode, KeyCodes, DataCodes } from './DotPadSDK-3.0.0.js';
 
-/* ===== data ===== */
+/* ===== nav / home data ===== */
 const NAV=[{k:'home',label:'홈',icon:'M3 11l9-8 9 8M5 10v10h14V10'},{k:'classroom',label:'클래스룸',icon:'M3 7l9-4 9 4-9 4-9-4zM7 10v5c0 1 5 3 5 3s5-2 5-3v-5'},{k:'library',label:'라이브러리',icon:'M4 5h7v15H4zM13 5h7v15h-7z'},{k:'quiz',label:'퀴즈 분석',icon:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'},{k:'manual',label:'매뉴얼',icon:'M5 4h11l3 3v13H5zM9 9h6M9 13h6'}];
-const REC=[{type:'Quiz',title:'Retomada: Bactérias'},{type:'Exercise',title:'Retomada: Células'},{type:'Exercise',title:'Gimnospermas e Angiospermas'},{type:'Quiz',title:'Retomada: Classificação dos Seres Vivos'},{type:'Exercise',title:'Nematódeos'}];
+const REC=[{type:'Quiz',title:'Retomada: Bactérias',id:24},{type:'Exercise',title:'Retomada: Células',id:24},{type:'Exercise',title:'Gimnospermas e Angiospermas',id:30},{type:'Quiz',title:'Retomada: Classificação dos Seres Vivos',id:25},{type:'Exercise',title:'Nematódeos',id:24}];
 const RECENT=[{id:31,title:'Briófitas e Pteridófitas',date:'24.06.2026'},{id:30,title:'Pteridófitas',date:'24.06.2026'},{id:25,title:'Relações Ecológicas I',date:'18.06.2026'}];
 const LIB=[{id:25,title:'Relações Ecológicas I'},{id:26,title:'Relações Ecológicas II'},{id:27,title:'Relações Ecológicas III'},{id:28,title:'Impercepção Botânica'},{id:29,title:'Briófitas'},{id:30,title:'Pteridófitas'},{id:31,title:'Briófitas e Pteridófitas'},{id:24,title:'Vírus'}];
 const LESSON_TABS=['Meta','Conceito','Vivência','Investigação','Explorar','Glossário','Resumo','Material do Professor','Estudantes'];
-const ecoSVG=`<svg id="ecoDiagram" width="560" height="200" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="78" cy="80" r="10" fill="#000"/><rect x="70" y="110" width="16" height="16" fill="#000"/><circle cx="122" cy="92" r="13" fill="#000"/><circle cx="280" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/><polygon points="246,142 272,78 298,142" fill="#000"/><polygon points="280,142 302,86 324,142" fill="#000"/><circle cx="314" cy="68" r="10" fill="#000"/><circle cx="460" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/><line x1="460" y1="40" x2="460" y2="170" stroke="#333" stroke-width="3"/><rect x="408" y="80" width="40" height="10" fill="#000"/><rect x="408" y="100" width="40" height="10" fill="#000"/><rect x="472" y="80" width="40" height="10" fill="#000"/><rect x="472" y="100" width="40" height="10" fill="#000"/></svg>`;
-const TABS={
-  Meta:{html:`<div class="h2grad">Relações Ecológicas I</div><div class="goalbox"><div class="gt">◎ O que você vai aprender</div><ul><li>Entender o que é um ecossistema e do que ele é formado.</li><li>Identificar fatores bióticos e fatores abióticos.</li><li>Como a cadeia alimentar mostra o fluxo de energia.</li></ul></div><div class="blockh">Para início de conversa</div><div class="callout"><div class="ct">👥 Converse com seu colega</div><p>No filme "Tainá", que atitudes ajudam a preservar um <span class="hl">ecossistema</span>?</p></div><p class="para">Ninguém vive sozinho em um <span class="hl">ecossistema</span>.</p><div class="qbox"><div class="q">Por que "nenhum ser vivo vive sozinho"?</div><div class="opt"><span class="k">a</span>Dependem de comida, abrigo e de outros seres para sobreviver.</div><div class="opt"><span class="k">b</span>Cada ser vivo prefere viver isolado.</div></div>`,
-    dp:{text:["Relacoes Ecologicas I","O que voce vai aprender","Entender o que e um ecossistema","Identificar fatores bioticos e abioticos"],image:null}},
-  Conceito:{html:`<div class="h2grad">Relações Ecológicas I</div><div class="blockh">Ecossistema: onde tudo se conecta</div><p class="para">Um <span class="hl">ecossistema</span> junta uma <span class="hl">comunidade</span> de seres vivos com o ambiente físico.</p><table class="cmp"><caption>Comparação entre fatores bióticos e abióticos.</caption><tr><th>🍃 Fatores bióticos</th><th>☀ Fatores abióticos</th></tr><tr><td>Plantas</td><td>Água</td></tr><tr><td>Animais</td><td>Luz</td></tr><tr><td>Microrganismos</td><td>Minerais do solo</td></tr></table><div class="kbox"><div class="gt">🔬 Ideia-chave</div><ul><li>Parte viva: plantas, animais, microrganismos</li><li>Parte física: água, luz, gases, minerais</li></ul></div>`,
-    dp:{text:["Ecossistema: onde tudo se conecta","Fatores bioticos: plantas, animais, microrganismos","Fatores abioticos: agua, luz, minerais","Ideia-chave: parte viva e fisica se influenciam"],image:null}},
-  Explorar:{html:`<div class="h2grad">Relações Ecológicas I — Explorar</div><div class="blockh">Saberes que mudaram a história</div><p class="para">A nossa sobrevivência depende de <span class="hl">ecossistemas</span> saudáveis. <span class="hl">Ecologia</span>: ninguém existe isolado.</p><div class="callout purple"><div class="ct">🌿 Respeito pela natureza</div><p>Ações guiadas pelo respeito aos seres vivos ajudam a manter o equilíbrio.</p></div><div class="faq">📍 Por que "endereço" e "profissão" ajudam a entender os seres vivos?</div><div class="faq">➡ Por que uma cadeia alimentar usa setas?</div><div class="figure">${ecoSVG}<div class="figcap">Figura. Níveis de organização ecológica e componentes do ecossistema.</div></div>`,
-    dp:{text:["Relacoes Ecologicas I Explorar","Saberes que mudaram a historia","Nossa sobrevivencia depende de ecossistemas saudaveis"],image:{caption:"Níveis de organização ecológica",alt:"Três círculos: níveis de organização (sol, planta, animal); ecossistema (montanhas e árvores); componentes — fatores bióticos e abióticos.",classify:"review",svgId:"ecoDiagram"}}}
-};
-['Vivência','Investigação','Glossário','Resumo','Estudantes'].forEach(t=>{if(!TABS[t])TABS[t]={html:`<div class="h2grad">${t}</div><p class="para" style="color:#9AA1AC">이 탭 콘텐츠는 재현 범위 밖(관찰 미수집).</p>`,dp:{text:[t],image:null}};});
 
-/* ===== Braille ===== */
+/* ===== diagrams (단색 SVG, 촉각 변환용) ===== */
+const SVG={
+ eco:`<svg id="d-eco" width="560" height="200" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="78" cy="80" r="10" fill="#000"/><rect x="70" y="110" width="16" height="16" fill="#000"/><circle cx="122" cy="92" r="13" fill="#000"/><circle cx="280" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/><polygon points="246,142 272,78 298,142" fill="#000"/><polygon points="280,142 302,86 324,142" fill="#000"/><circle cx="314" cy="68" r="10" fill="#000"/><circle cx="460" cy="105" r="74" fill="#fff" stroke="#333" stroke-width="3"/><line x1="460" y1="40" x2="460" y2="170" stroke="#333" stroke-width="3"/><rect x="408" y="80" width="40" height="10" fill="#000"/><rect x="408" y="100" width="40" height="10" fill="#000"/><rect x="472" y="80" width="40" height="10" fill="#000"/><rect x="472" y="100" width="40" height="10" fill="#000"/></svg>`,
+chain:`<svg id="d-chain" width="560" height="120" viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="45" width="60" height="40" rx="6" fill="#000"/><rect x="170" y="45" width="60" height="40" rx="6" fill="#000"/><rect x="320" y="45" width="60" height="40" rx="6" fill="#000"/><rect x="470" y="45" width="60" height="40" rx="6" fill="#000"/><line x1="85" y1="65" x2="165" y2="65" stroke="#333" stroke-width="4"/><polygon points="165,65 152,58 152,72" fill="#333"/><line x1="235" y1="65" x2="315" y2="65" stroke="#333" stroke-width="4"/><polygon points="315,65 302,58 302,72" fill="#333"/><line x1="385" y1="65" x2="465" y2="65" stroke="#333" stroke-width="4"/><polygon points="465,65 452,58 452,72" fill="#333"/></svg>`,
+virus:`<svg id="d-virus" width="300" height="240" viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg"><circle cx="150" cy="120" r="70" fill="#fff" stroke="#333" stroke-width="4"/><circle cx="150" cy="120" r="34" fill="#000"/><g stroke="#333" stroke-width="4"><line x1="150" y1="50" x2="150" y2="20"/><line x1="150" y1="190" x2="150" y2="220"/><line x1="80" y1="120" x2="50" y2="120"/><line x1="220" y1="120" x2="250" y2="120"/><line x1="100" y1="70" x2="78" y2="48"/><line x1="200" y1="70" x2="222" y2="48"/><line x1="100" y1="170" x2="78" y2="192"/><line x1="200" y1="170" x2="222" y2="192"/></g><g fill="#333"><circle cx="150" cy="16" r="7"/><circle cx="150" cy="224" r="7"/><circle cx="46" cy="120" r="7"/><circle cx="254" cy="120" r="7"/><circle cx="74" cy="44" r="7"/><circle cx="226" cy="44" r="7"/><circle cx="74" cy="196" r="7"/><circle cx="226" cy="196" r="7"/></g></svg>`,
+moss:`<svg id="d-moss" width="320" height="220" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg"><line x1="160" y1="200" x2="160" y2="70" stroke="#333" stroke-width="5"/><ellipse cx="160" cy="55" rx="22" ry="30" fill="#000"/><g stroke="#333" stroke-width="4"><line x1="160" y1="120" x2="120" y2="100"/><line x1="160" y1="120" x2="200" y2="100"/><line x1="160" y1="150" x2="115" y2="140"/><line x1="160" y1="150" x2="205" y2="140"/><line x1="160" y1="180" x2="125" y2="180"/><line x1="160" y1="180" x2="195" y2="180"/></g></svg>`,
+fern:`<svg id="d-fern" width="320" height="220" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg"><path d="M160 205 C160 150 160 90 160 40" stroke="#333" stroke-width="5" fill="none"/><g stroke="#333" stroke-width="3" fill="none"><path d="M160 70 C130 60 110 70 100 85"/><path d="M160 95 C126 86 104 96 92 112"/><path d="M160 120 C124 112 100 122 88 140"/><path d="M160 145 C128 138 106 148 96 165"/><path d="M160 70 C190 60 210 70 220 85"/><path d="M160 95 C194 86 216 96 228 112"/><path d="M160 120 C196 112 220 122 232 140"/><path d="M160 145 C192 138 214 148 224 165"/></g></svg>`
+};
+
+/* ===== lesson builder ===== */
+function esc(s){return s;}
+function buildTab(title,blocks,dpText,img){
+  return {html:`<div class="h2grad">${title}</div>`+blocks,dp:{text:dpText,image:img||null}};
+}
+function L(cfg){
+  const t=cfg.title;
+  // Meta
+  const metaHtml=`<div class="goalbox"><div class="gt">◎ O que você vai aprender</div><ul>${cfg.objetivos.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+    `<div class="blockh">Para início de conversa</div><p class="para">${cfg.intro}</p>`+
+    (cfg.pergunta?`<div class="qbox"><div class="q">${cfg.pergunta.q}</div>${cfg.pergunta.opts.map((o,i)=>`<div class="opt"><span class="k">${'abc'[i]}</span>${o}</div>`).join('')}</div>`:'');
+  // Conceito
+  const tbl=cfg.tabela?`<table class="cmp"><caption>${cfg.tabela.cap}</caption><tr><th>${cfg.tabela.h[0]}</th><th>${cfg.tabela.h[1]}</th></tr>${cfg.tabela.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`:'';
+  const conHtml=`<div class="blockh">${cfg.conceito.h}</div><p class="para">${cfg.conceito.p}</p>${tbl}`+
+    (cfg.ideias?`<div class="kbox"><div class="gt">🔬 Ideia-chave</div><ul>${cfg.ideias.map(i=>`<li>${i}</li>`).join('')}</ul></div>`:'');
+  // Explorar
+  const expHtml=`<div class="blockh">${cfg.explorar.h}</div><p class="para">${cfg.explorar.p}</p>`+
+    (cfg.diagram?`<div class="figure">${SVG[cfg.diagram.svg]}<div class="figcap">${cfg.diagram.cap}</div></div>`:'');
+  const img=cfg.diagram?{caption:cfg.diagram.cap,alt:cfg.diagram.alt,classify:cfg.diagram.classify||'review',svgId:'d-'+cfg.diagram.svg}:null;
+  return {title:t,
+    Meta:buildTab(t,metaHtml,[t,'O que você vai aprender',...cfg.objetivos.slice(0,2),cfg.pergunta?cfg.pergunta.q:cfg.intro]),
+    Conceito:buildTab(t,conHtml,[cfg.conceito.h,cfg.conceito.p,...(cfg.tabela?cfg.tabela.rows.map(r=>r[0]+': '+r[1]):[]),...(cfg.ideias||[])]),
+    Explorar:buildTab(t,expHtml,[cfg.explorar.h,cfg.explorar.p],img)
+  };
+}
+
+const LESSONS={
+25:L({title:'Relações Ecológicas I',
+  objetivos:['Entender o que é um ecossistema e do que ele é formado.','Identificar fatores bióticos e fatores abióticos.','Reconhecer como a cadeia alimentar mostra o fluxo de energia.'],
+  intro:'Ninguém vive sozinho em um <span class="hl">ecossistema</span>. As relações entre os seres vivos fazem toda a diferença.',
+  pergunta:{q:'Por que "nenhum ser vivo vive sozinho"?',opts:['Dependem de comida, abrigo e de outros seres para sobreviver.','Cada ser vivo prefere viver isolado.']},
+  conceito:{h:'Ecossistema: onde tudo se conecta',p:'Um <span class="hl">ecossistema</span> junta uma <span class="hl">comunidade</span> de seres vivos com o ambiente físico.'},
+  tabela:{cap:'Comparação entre fatores bióticos e abióticos.',h:['🍃 Fatores bióticos','☀ Fatores abióticos'],rows:[['Plantas','Água'],['Animais','Luz'],['Microrganismos','Minerais do solo']]},
+  ideias:['Parte viva: plantas, animais, microrganismos','Parte física: água, luz, gases, minerais'],
+  explorar:{h:'Saberes que mudaram a história',p:'A nossa sobrevivência depende de <span class="hl">ecossistemas</span> saudáveis. Ecologia: ninguém existe isolado.'},
+  diagram:{svg:'eco',cap:'Níveis de organização ecológica e componentes do ecossistema.',alt:'Três círculos: níveis de organização (sol, planta, animal); ecossistema (montanhas e árvores); componentes — fatores bióticos e abióticos.'}}),
+26:L({title:'Relações Ecológicas II',
+  objetivos:['Diferenciar relações harmônicas e desarmônicas.','Reconhecer relações intraespecíficas e interespecíficas.','Dar exemplos de cada tipo de relação.'],
+  intro:'Os seres vivos interagem de muitas formas: às vezes ajudam, às vezes competem. Essas <span class="hl">relações ecológicas</span> podem ser harmônicas ou desarmônicas.',
+  pergunta:{q:'Uma relação em que os dois se beneficiam é chamada de…',opts:['Mutualismo (harmônica).','Predação (desarmônica).']},
+  conceito:{h:'Harmônicas e desarmônicas',p:'Nas relações <span class="hl">harmônicas</span> ninguém é prejudicado; nas <span class="hl">desarmônicas</span> ao menos um é prejudicado.'},
+  tabela:{cap:'Exemplos de relações ecológicas.',h:['Harmônicas','Desarmônicas'],rows:[['Mutualismo','Predação'],['Comensalismo','Competição'],['Sociedade / Colônia','Parasitismo']]},
+  ideias:['Intraespecíficas: entre indivíduos da mesma espécie','Interespecíficas: entre espécies diferentes'],
+  explorar:{h:'No dia a dia',p:'O boi e o anu-branco (que come carrapatos) mostram <span class="hl">mutualismo</span>; o leão e a zebra mostram predação.'}}),
+27:L({title:'Relações Ecológicas III',
+  objetivos:['Entender cadeia e teia alimentar.','Identificar produtores, consumidores e decompositores.','Explicar o fluxo de energia entre os níveis tróficos.'],
+  intro:'A energia entra no ecossistema pelo Sol e passa de um ser vivo para outro pela <span class="hl">cadeia alimentar</span>.',
+  pergunta:{q:'Quem inicia a cadeia alimentar?',opts:['Os produtores (plantas e algas).','Os predadores de topo.']},
+  conceito:{h:'Níveis tróficos',p:'Cada degrau da cadeia é um <span class="hl">nível trófico</span>. A energia diminui a cada nível.'},
+  tabela:{cap:'Papéis na cadeia alimentar.',h:['Papel','Exemplo'],rows:[['Produtor','Planta'],['Consumidor','Animal'],['Decompositor','Fungo / bactéria']]},
+  ideias:['As setas apontam para quem recebe a energia','Decompositores reciclam a matéria'],
+  explorar:{h:'Do produtor ao predador',p:'Capim → gafanhoto → sapo → cobra: a energia flui na direção das <span class="hl">setas</span>.'},
+  diagram:{svg:'chain',cap:'Cadeia alimentar: as setas mostram o fluxo de energia.',alt:'Quatro blocos ligados por setas da esquerda para a direita, representando produtor, consumidores e predador.'}}),
+28:L({title:'Impercepção Botânica',
+  objetivos:['Entender o que é a cegueira/impercepção botânica.','Perceber a importância das plantas no dia a dia.','Valorizar a biodiversidade vegetal.'],
+  intro:'Muitas vezes não reparamos nas <span class="hl">plantas</span> à nossa volta — esse fenômeno é chamado de impercepção (ou cegueira) botânica.',
+  pergunta:{q:'Por que costumamos "não enxergar" as plantas?',opts:['Porque não se movem e ficam ao fundo da cena.','Porque não fazem parte dos ecossistemas.']},
+  conceito:{h:'Por que as plantas importam',p:'As plantas produzem <span class="hl">oxigênio</span>, alimento e abrigo, e são a base das cadeias alimentares.'},
+  tabela:{cap:'O que as plantas oferecem.',h:['Função','Exemplo'],rows:[['Alimento','Frutas, grãos'],['Oxigênio','Fotossíntese'],['Abrigo','Florestas']]},
+  ideias:['Sem plantas não há cadeia alimentar','Observar é o primeiro passo para preservar'],
+  explorar:{h:'Olhar com atenção',p:'Listar as plantas do caminho de casa à escola ajuda a vencer a <span class="hl">impercepção botânica</span>.'}}),
+29:L({title:'Briófitas',
+  objetivos:['Reconhecer as briófitas (musgos).','Entender por que vivem em locais úmidos.','Saber que não têm vasos nem sementes.'],
+  intro:'Os <span class="hl">musgos</span> formam tapetes verdes em lugares úmidos e sombreados — são as briófitas, as plantas mais simples.',
+  pergunta:{q:'Por que as briófitas vivem em locais úmidos?',opts:['Não têm vasos condutores e dependem da água do ambiente.','Precisam de muito sol e calor.']},
+  conceito:{h:'Plantas avasculares',p:'As briófitas são <span class="hl">avasculares</span> (sem vasos) e <span class="hl">sem sementes</span>; reproduzem-se por esporos.'},
+  tabela:{cap:'Características das briófitas.',h:['Característica','Briófitas'],rows:[['Vasos condutores','Ausentes'],['Sementes','Ausentes'],['Tamanho','Pequeno']]},
+  ideias:['Dependem da água para se reproduzir','São pioneiras em ambientes novos'],
+  explorar:{h:'Pequenas, mas importantes',p:'Os musgos retêm <span class="hl">água</span> e ajudam a formar solo para outras plantas.'},
+  diagram:{svg:'moss',cap:'Musgo (briófita): caule e folhas simples, sem vasos.',alt:'Planta pequena com um eixo central e folhas simples saindo dos lados, e uma cápsula no topo.'}}),
+30:L({title:'Pteridófitas',
+  objetivos:['Reconhecer as pteridófitas (samambaias).','Entender o que são vasos condutores.','Saber que se reproduzem por esporos.'],
+  intro:'As <span class="hl">samambaias</span> são pteridófitas: já têm vasos para conduzir água, mas ainda não têm sementes.',
+  pergunta:{q:'O que as pteridófitas têm que as briófitas não têm?',opts:['Vasos condutores (xilema e floema).','Flores e frutos.']},
+  conceito:{h:'Plantas vasculares sem sementes',p:'As pteridófitas são <span class="hl">vasculares</span>: transportam água e seiva, por isso crescem mais que as briófitas.'},
+  tabela:{cap:'Briófitas × Pteridófitas.',h:['Característica','Pteridófitas'],rows:[['Vasos condutores','Presentes'],['Sementes','Ausentes'],['Exemplo','Samambaia']]},
+  ideias:['Reproduzem-se por esporos','Os esporos ficam embaixo das folhas (frondes)'],
+  explorar:{h:'Verdes e antigas',p:'As samambaias existem há milhões de anos e formaram grande parte do <span class="hl">carvão</span> mineral.'},
+  diagram:{svg:'fern',cap:'Samambaia (pteridófita): folhas divididas (frondes) e vasos condutores.',alt:'Planta com um eixo central e folhas recortadas simétricas dos dois lados, típica de samambaia.'}}),
+31:L({title:'Briófitas e Pteridófitas',
+  objetivos:['Comparar briófitas e pteridófitas.','Relacionar vasos condutores e tamanho.','Organizar as plantas sem sementes.'],
+  intro:'<span class="hl">Briófitas</span> e <span class="hl">pteridófitas</span> são plantas sem sementes, mas diferentes no transporte de água.',
+  pergunta:{q:'Qual grupo cresce mais e por quê?',opts:['Pteridófitas, porque têm vasos condutores.','Briófitas, porque vivem na água.']},
+  conceito:{h:'Duas plantas sem sementes',p:'A grande diferença é a presença de <span class="hl">vasos condutores</span> nas pteridófitas.'},
+  tabela:{cap:'Comparação.',h:['Briófitas','Pteridófitas'],rows:[['Sem vasos','Com vasos'],['Pequenas','Maiores'],['Musgos','Samambaias']]},
+  ideias:['Ambas dependem da água para reprodução','Nenhuma produz sementes ou flores'],
+  explorar:{h:'Lado a lado',p:'No mesmo bosque úmido, musgos cobrem as pedras e samambaias crescem mais altas — uma boa imagem da <span class="hl">evolução</span> das plantas.'},
+  diagram:{svg:'moss',cap:'Musgo (briófita) — compare com a samambaia (pteridófita).',alt:'Planta pequena com eixo central e folhas simples, representando um musgo.'}}),
+24:L({title:'Vírus',
+  objetivos:['Entender o que é um vírus.','Reconhecer que vírus são acelulares.','Saber por que precisam de uma célula hospedeira.'],
+  intro:'Os <span class="hl">vírus</span> são tão pequenos que só se veem em microscópio eletrônico — e só se multiplicam dentro de outras células.',
+  pergunta:{q:'Por que os vírus são parasitas obrigatórios?',opts:['Só se reproduzem dentro de uma célula hospedeira.','Produzem o próprio alimento.']},
+  conceito:{h:'Seres acelulares',p:'O vírus tem <span class="hl">material genético</span> envolvido por uma capa de proteína (capsídeo); não tem células.'},
+  tabela:{cap:'Vírus × célula.',h:['Característica','Vírus'],rows:[['Células','Não tem (acelular)'],['Material genético','DNA ou RNA'],['Reprodução','Só na célula hospedeira']]},
+  ideias:['Capsídeo: capa de proteína','Fora da célula, ficam inativos'],
+  explorar:{h:'Pequenos e poderosos',p:'Gripe, dengue e COVID-19 são causadas por <span class="hl">vírus</span>; as vacinas ajudam o corpo a se defender.'},
+  diagram:{svg:'virus',cap:'Estrutura simplificada de um vírus: capsídeo e material genético.',alt:'Estrutura arredondada com um núcleo central preenchido (material genético), uma capa externa (capsídeo) e projeções ao redor.'}})
+};
+function getLesson(id){return LESSONS[id]||LESSONS[25];}
+
+/* ===== Braille engines ===== */
+// (A) 자체 포함 포르투갈어 grade-1 (악센트/ç/문장부호/숫자/대문자). 셀 값은 Grafia Braille pt 기준(검증 권장).
 const Bcell=d=>String.fromCharCode(0x2800+d.reduce((a,b)=>a|1<<(b-1),0));
-const Bmap={a:[1],b:[1,2],c:[1,4],d:[1,4,5],e:[1,5],f:[1,2,4],g:[1,2,4,5],h:[1,2,5],i:[2,4],j:[2,4,5],k:[1,3],l:[1,2,3],m:[1,3,4],n:[1,3,4,5],o:[1,3,5],p:[1,2,3,4],q:[1,2,3,4,5],r:[1,2,3,5],s:[2,3,4],t:[2,3,4,5],u:[1,3,6],v:[1,2,3,6],w:[2,4,5,6],x:[1,3,4,6],y:[1,3,4,5,6],z:[1,3,5,6]};
-const Bnum={'1':'a','2':'b','3':'c','4':'d','5':'e','6':'f','7':'g','8':'h','9':'i','0':'j'};
-const NS=Bcell([3,4,5,6]),CAP=Bcell([6]);const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
-function toBraille(t){let o='',n=false;for(const ch of strip(t)){if(/[A-Z]/.test(ch)){o+=CAP+Bcell(Bmap[ch.toLowerCase()]);n=false;}else if(/[a-z]/.test(ch)){o+=Bcell(Bmap[ch]);n=false;}else if(/[0-9]/.test(ch)){if(!n){o+=NS;n=true;}o+=Bcell(Bmap[Bnum[ch]]);}else{o+='⠀';n=false;}}return o;}
+const PT_LETTER={a:[1],b:[1,2],c:[1,4],d:[1,4,5],e:[1,5],f:[1,2,4],g:[1,2,4,5],h:[1,2,5],i:[2,4],j:[2,4,5],k:[1,3],l:[1,2,3],m:[1,3,4],n:[1,3,4,5],o:[1,3,5],p:[1,2,3,4],q:[1,2,3,4,5],r:[1,2,3,5],s:[2,3,4],t:[2,3,4,5],u:[1,3,6],v:[1,2,3,6],w:[2,4,5,6],x:[1,3,4,6],y:[1,3,4,5,6],z:[1,3,5,6],
+  'ç':[1,2,3,4,6],'é':[1,2,3,4,5,6],'á':[1,2,3,5,6],'ú':[2,3,4,5,6],'â':[1,6],'ê':[1,2,6],'ô':[1,4,5,6],'à':[1,2,3,6],'ó':[3,4,6],'í':[3,4],'ã':[3,4,5],'õ':[2,4,6],'ü':[1,2,5,6]};
+const PT_NUM={'1':'a','2':'b','3':'c','4':'d','5':'e','6':'f','7':'g','8':'h','9':'i','0':'j'};
+const PT_PUNCT={',':[2],';':[2,3],':':[2,5],'.':[2,5,6],'?':[2,3,6],'!':[2,3,5],"'":[3],'-':[3,6],'(' :[2,3,6],')':[3,5,6],'"':[2,3,6],'/':[3,4]};
+const NUMSIGN=Bcell([3,4,5,6]),CAPSIGN=Bcell([6]),SP='⠀';
+function ptToBraille(text){let o='',num=false;for(const ch of text){const low=ch.toLowerCase();
+  if(/[A-ZÀ-ÖØ-Þ]/.test(ch)){o+=CAPSIGN+(PT_LETTER[low]?Bcell(PT_LETTER[low]):SP);num=false;}
+  else if(PT_LETTER[low]){o+=Bcell(PT_LETTER[low]);num=false;}
+  else if(/[0-9]/.test(ch)){if(!num){o+=NUMSIGN;num=true;}o+=Bcell(PT_LETTER[PT_NUM[ch]]);}
+  else if(PT_PUNCT[ch]){o+=Bcell(PT_PUNCT[ch]);num=false;}
+  else if(ch===' '){o+=SP;num=false;}
+  else{o+=SP;num=false;}}
+  return o;}
+// (B) liblouis (표준 엔진) — 온라인일 때 로드, 실패 시 (A)로 폴백
+let liblouisOK=false;
+const LIB_TABLE='unicode.dis,pt-pt-g1.utb';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load fail '+src));document.head.appendChild(s);});}
+async function initLiblouis(){
+  if(liblouisOK)return true;
+  try{
+    if(!window.liblouis){
+      await loadScript('https://cdn.jsdelivr.net/gh/liblouis/liblouis-js@v0.4.0/easy-api.js');
+      await loadScript('https://cdn.jsdelivr.net/gh/liblouis/liblouis-js@v0.4.0/build-no-tables-utf16.js');
+      window.liblouis.enableOnDemandTableLoading('https://cdn.jsdelivr.net/gh/liblouis/liblouis@v3.21.0/tables/');
+    }
+    window.liblouis.translateString(LIB_TABLE,'teste'); // 워밍업
+    liblouisOK=true;return true;
+  }catch(e){liblouisOK=false;return false;}
+}
+// 점자 엔진 선택: 'pt'(자체 포르투갈어), 'liblouis'(표준), 'latin'(기본 라틴)
+let brailleEngine='pt';
+function stripLatin(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'');}
+const LATIN=Object.fromEntries(Object.entries(PT_LETTER).filter(([k])=>/[a-z]/.test(k)));
+function latinToBraille(t){let o='',n=false;for(const ch of stripLatin(t)){const l=ch.toLowerCase();if(/[A-Z]/.test(ch)){o+=CAPSIGN+(LATIN[l]?Bcell(LATIN[l]):SP);n=false;}else if(LATIN[l]){o+=Bcell(LATIN[l]);n=false;}else if(/[0-9]/.test(ch)){if(!n){o+=NUMSIGN;n=true;}o+=Bcell(LATIN[PT_NUM[ch]]);}else{o+=SP;n=false;}}return o;}
+function toBraille(t){
+  if(brailleEngine==='liblouis'&&liblouisOK){try{return window.liblouis.translateString(LIB_TABLE,t);}catch(e){return ptToBraille(t);}}
+  if(brailleEngine==='latin')return latinToBraille(t);
+  return ptToBraille(t);
+}
+function engineLabel(){return brailleEngine==='liblouis'?(liblouisOK?'liblouis pt-pt-g1 (표준)':'liblouis(로드 실패→pt 폴백)'):brailleEngine==='latin'?'기본 라틴':'포르투갈어 grade-1 (자체)';}
 function paginate(b,n){const p=[];for(let i=0;i<b.length;i+=n)p.push(b.slice(i,i+n));return p.length?p:['⠀'.repeat(n)];}
-const brailleToHex=s=>[...s].map(c=>((c.charCodeAt(0)-0x2800)&0xFF).toString(16).padStart(2,'0')).join('');
+const brailleToHex=s=>[...s].map(c=>{const v=c.charCodeAt(0);return((v>=0x2800&&v<=0x28ff?v-0x2800:0)&0xFF).toString(16).padStart(2,'0');}).join('');
 
 /* ===== Tactile ===== */
 const DOTS=[[0,0,1],[0,1,2],[0,2,3],[1,0,4],[1,1,5],[1,2,6],[0,3,7],[1,3,8]];
@@ -174,45 +310,51 @@ let mode='mock',adapter=Adapter.mock;
 const $=s=>document.querySelector(s);const view=$('#view');let route='home';
 function renderNav(){$('#nav').innerHTML=NAV.map(n=>`<a href="#${n.k}" class="${n.k===route?'active':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${n.icon}"/></svg>${n.label}</a>`).join('');}
 function setCrumb(l,i){$('#crumb').innerHTML=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="${i}"/></svg> ${l}`;}
-function home(){setCrumb('홈',NAV[0].icon);view.innerHTML=`<div class="wrap"><h1 class="page">환영합니다.</h1><div class="stats">${[['진행중인 퀴즈',1],['나의 반',1],['나의 학생',1],['나의 콘텐츠',0]].map(s=>`<div class="stat"><div class="blob"></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></div><div class="num">${s[1]}</div><div class="lab">${s[0]}</div></div>`).join('')}</div><div class="sec-h">AI 추천</div><div class="cards">${REC.map(c=>`<div class="card" onclick="openDrawer('${c.title.replace(/'/g,'')}')"><div class="thumb ${c.type==='Quiz'?'quiz':'exercise'}"><span class="badge">${c.type==='Quiz'?'📝':'📖'} ${c.type}</span><span class="art">${c.type==='Quiz'?'📝':'📖'}</span></div><div class="meta"><span>CIENCIAS</span><span>7º Ano</span></div><div class="ttl">${c.title}</div></div>`).join('')}</div><div class="sec-h">나의 반</div><div class="classcard"><div><div class="yr">7º Ano &nbsp; Testing Class 1</div><div class="subj">CIENCIAS</div><div class="sch">Testing School</div></div><div class="stu"><div class="l">Estudantes</div><div class="n">1</div></div></div><div class="bottom"><div><div class="sec-h">최근 강의</div><table class="rec"><thead><tr><th>강의</th><th>강의 제목</th><th>과목</th><th>날짜</th></tr></thead><tbody>${RECENT.map(r=>`<tr><td>${r.id}</td><td>${r.title}</td><td>CIENCIAS</td><td>${r.date}</td></tr>`).join('')}</tbody></table></div><div><div class="sec-h">진행중인 퀴즈</div><div class="empty">진행중인 퀴즈가 없습니다.</div></div></div></div>`;}
-function library(){setCrumb('라이브러리',NAV[2].icon);view.innerHTML=`<div class="wrap"><h1 class="page">라이브러리</h1><div class="libtop"><div class="filter">⚙ 필터<span class="b">1</span></div><div class="search">🔍 검색어를 입력하세요</div></div><div class="count">33 결과</div>${LIB.map(l=>`<div class="libitem" onclick="openDrawer('${l.title.replace(/'/g,'')}')"><div class="libthumb">📘</div><div class="info"><div class="tags"><span>CIENCIAS</span><span>7º Ano</span><span>2 학기</span></div><div class="nm"><em>${l.id}</em>${l.title}</div></div><div class="chev">›</div></div>`).join('')}</div>`;}
+function home(){setCrumb('홈',NAV[0].icon);view.innerHTML=`<div class="wrap"><h1 class="page">환영합니다.</h1><div class="stats">${[['진행중인 퀴즈',1],['나의 반',1],['나의 학생',1],['나의 콘텐츠',0]].map(s=>`<div class="stat"><div class="blob"></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></div><div class="num">${s[1]}</div><div class="lab">${s[0]}</div></div>`).join('')}</div><div class="sec-h">AI 추천</div><div class="cards">${REC.map(c=>`<div class="card" onclick="openBoardFor(${c.id})"><div class="thumb ${c.type==='Quiz'?'quiz':'exercise'}"><span class="badge">${c.type==='Quiz'?'📝':'📖'} ${c.type}</span><span class="art">${c.type==='Quiz'?'📝':'📖'}</span></div><div class="meta"><span>CIENCIAS</span><span>7º Ano</span></div><div class="ttl">${c.title}</div></div>`).join('')}</div><div class="sec-h">나의 반</div><div class="classcard"><div><div class="yr">7º Ano &nbsp; Testing Class 1</div><div class="subj">CIENCIAS</div><div class="sch">Testing School</div></div><div class="stu"><div class="l">Estudantes</div><div class="n">1</div></div></div><div class="bottom"><div><div class="sec-h">최근 강의</div><table class="rec"><thead><tr><th>강의</th><th>강의 제목</th><th>과목</th><th>날짜</th></tr></thead><tbody>${RECENT.map(r=>`<tr onclick="openDrawer(${r.id})"><td>${r.id}</td><td>${r.title}</td><td>CIENCIAS</td><td>${r.date}</td></tr>`).join('')}</tbody></table></div><div><div class="sec-h">진행중인 퀴즈</div><div class="empty">진행중인 퀴즈가 없습니다.</div></div></div></div>`;}
+function library(){setCrumb('라이브러리',NAV[2].icon);view.innerHTML=`<div class="wrap"><h1 class="page">라이브러리</h1><div class="libtop"><div class="filter">⚙ 필터<span class="b">1</span></div><div class="search">🔍 검색어를 입력하세요</div></div><div class="count">33 결과</div>${LIB.map(l=>`<div class="libitem" onclick="openDrawer(${l.id})"><div class="libthumb">📘</div><div class="info"><div class="tags"><span>CIENCIAS</span><span>7º Ano</span><span>2 학기</span></div><div class="nm"><em>${l.id}</em>${l.title}</div></div><div class="chev">›</div></div>`).join('')}</div>`;}
 function classroom(){setCrumb('클래스룸',NAV[1].icon);view.innerHTML=`<div class="wrap"><h1 class="page">클래스룸</h1><div class="classcard"><div><div class="yr">7º Ano &nbsp; Testing Class 1</div><div class="subj">CIENCIAS</div><div class="sch">Testing School</div></div><div class="stu"><div class="l">Estudantes</div><div class="n">1</div></div></div></div>`;}
 function quiz(){setCrumb('퀴즈 분석',NAV[3].icon);view.innerHTML=`<div class="wrap"><h1 class="page">퀴즈 분석</h1><div class="empty">분석할 퀴즈 데이터가 없습니다.</div></div>`;}
 function manual(){setCrumb('매뉴얼',NAV[4].icon);view.innerHTML=`<div class="wrap"><h1 class="page">매뉴얼</h1><div class="empty">교사용 매뉴얼 콘텐츠</div></div>`;}
-function openDrawer(title){const m=LIB.find(l=>title.includes(l.title))||{id:''};$('#dtitle').innerHTML=`<em>${m.id}</em>${title.replace(/^\d+\s*/,'')}`;$('#scrim').classList.add('open');$('#drawer').classList.add('open');}
+let curLesson=25;
+function openDrawer(id){curLesson=id;const L=getLesson(id);$('#dtitle').innerHTML=`<em>${id}</em>${L.title}`;$('#scrim').classList.add('open');$('#drawer').classList.add('open');}
 function closeDrawer(){$('#scrim').classList.remove('open');$('#drawer').classList.remove('open');}
+function openBoardFor(id){curLesson=id;openBoard();}
 
 /* ===== AI board ===== */
 let curTab='Meta';
-function openBoard(){closeDrawer();$('.app').style.display='none';$('#board').style.display='block';renderBoard();}
+function openBoard(){closeDrawer();$('.app').style.display='none';$('#board').style.display='block';curTab='Meta';renderBoard();}
 function closeBoard(){$('#board').style.display='none';$('.app').style.display='grid';closeDP();}
-function renderBoard(){$('#board').innerHTML=`<div class="abtop"><span class="am">A</span><span class="at">Relações Ecológicas I</span><span class="actions"><select><option>Selecionar turma</option><option>Testing Class 1</option></select><button class="start">⚡ Iniciar aula</button></span><button class="x" onclick="closeBoard()">×</button></div><div class="abtabs">${LESSON_TABS.map(t=>`<div class="t ${t===curTab?'active':''} ${t==='Material do Professor'?'dis':''}" ${t==='Material do Professor'?'':`onclick="selTab('${t}')"`}>${t===curTab?'◎ ':''}${t}</div>`).join('')}</div><div class="boardmain"><div class="lesson">${(TABS[curTab]||TABS.Meta).html}</div></div><button class="fab" onclick="openDP()">◈ Dot Pad 출력</button>${dpHTML()}`;}
+function tabData(t){const L=getLesson(curLesson);if(L[t])return L[t];return {html:`<div class="h2grad">${t}</div><p class="para" style="color:#9AA1AC">이 탭 콘텐츠는 재현 범위 밖.</p>`,dp:{text:[t],image:null}};}
+function renderBoard(){const L=getLesson(curLesson);$('#board').innerHTML=`<div class="abtop"><span class="am">A</span><span class="at">${L.title}</span><span class="actions"><select><option>Selecionar turma</option><option>Testing Class 1</option></select><button class="start">⚡ Iniciar aula</button></span><button class="x" onclick="closeBoard()">×</button></div><div class="abtabs">${LESSON_TABS.map(t=>`<div class="t ${t===curTab?'active':''} ${t==='Material do Professor'?'dis':''}" ${t==='Material do Professor'?'':`onclick="selTab('${t}')"`}>${t===curTab?'◎ ':''}${t}</div>`).join('')}</div><div class="boardmain"><div class="lesson">${tabData(curTab).html}</div></div><button class="fab" onclick="openDP()">◈ Dot Pad 출력</button>${dpHTML()}`;}
 function selTab(t){curTab=t;renderBoard();}
 
 /* ===== Dot Pad panel ===== */
 function dpHTML(){return `<div class="dp" id="dp"><div class="dph">◈ <h3>Dot Pad 출력 (SDK)</h3><span style="color:#6b7682;font-size:11.5px">— <span id="dpTab"></span></span><button class="x" onclick="closeDP()">×</button></div><div class="dpbody">
   <div class="pcard"><div class="lbl">기기 연결</div><div class="prow"><select id="dpMode" onchange="setMode(this.value)"><option value="mock">Mock (시뮬)</option><option value="sdk">Dot Pad (SDK · BLE)</option></select><button class="btn" onclick="connectDP()">기기 연결</button><button class="btn" onclick="disconnectDP()">해제</button><span id="dpConn" class="conn-no">미연결</span></div><div id="dpGeom" class="blabel" style="margin-top:8px"></div></div>
+  <div class="pcard"><div class="lbl">점자 엔진</div><div class="prow"><select id="dpEngine" onchange="setEngine(this.value)"><option value="pt">Português grade-1 (자체)</option><option value="liblouis">liblouis pt-pt (표준·온라인)</option><option value="latin">기본 라틴</option></select></div><div id="dpEngTag" class="engtag"></div></div>
   <div class="pcard"><div class="lbl">추출된 콘텐츠 (현재 탭)</div><div class="extract" id="dpExtract">—</div><div class="prow" id="dpImgRow" style="display:none;margin-top:8px"><span>🖼️ <span id="dpImgCap"></span></span><span class="clsbadge" id="dpCls"></span></div></div>
   <button class="runbtn" onclick="runDP()">▶ 변환 · Dot Pad 출력</button>
   <button class="btn" onclick="loadDtms()">＋ 실제 .dtms 촉각 페이지 출력 (page_10)</button>
   <div class="pcard"><div class="lbl">DOT PAD — 촉각 그래픽</div><div class="gridwrap"><div class="pingrid" id="dpGrid"></div></div></div>
-  <div class="pcard"><div class="blabel">점자 라인</div><div class="braille" id="dpBraille">⠀⠀⠀⠀⠀⠀⠀⠀</div><div class="keys"><div class="key" onclick="dpPage(-1)">◀ 이전</div><div class="key" onclick="dpPage(1)">다음 ▶</div><div class="key" onclick="dpRead()">🔊 읽기</div></div></div>
+  <div class="pcard"><div class="blabel">점자 라인 (<span id="dpEngInline"></span>)</div><div class="braille" id="dpBraille">⠀⠀⠀⠀⠀⠀⠀⠀</div><div class="keys"><div class="key" onclick="dpPage(-1)">◀ 이전</div><div class="key" onclick="dpPage(1)">다음 ▶</div><div class="key" onclick="dpRead()">🔊 읽기</div></div></div>
   <div class="pcard" id="dpAltCard" style="display:none"><div class="lbl">대체텍스트 (AI)</div><div class="alt" id="dpAlt"></div></div>
   <div class="status" id="dpStatus">대기 중 — 연결 후 [변환·출력]</div>
 </div></div>`;}
 function status(s){const e=$('#dpStatus');if(e)e.textContent=s;}
 function setConn(t,c){const e=$('#dpConn');if(e){e.textContent=t;e.className=c;}}
-function openDP(){$('#dpTab').textContent=curTab;prepDP();$('#dp').classList.add('open');}
+function refreshEngTag(){const a=$('#dpEngTag');if(a)a.textContent='현재 엔진: '+engineLabel();const b=$('#dpEngInline');if(b)b.textContent=engineLabel();}
+function openDP(){$('#dpTab').textContent=curTab;$('#dpEngine').value=brailleEngine;refreshEngTag();prepDP();$('#dp').classList.add('open');}
 function closeDP(){const d=$('#dp');if(d)d.classList.remove('open');}
 function setMode(v){mode=v;adapter=Adapter[v];setConn('미연결','conn-no');$('#dpGeom').textContent='';}
-function prepDP(){const pl=(TABS[curTab]||TABS.Meta).dp;$('#dpExtract').textContent=pl.text.join('  /  ');const row=$('#dpImgRow');if(pl.image){row.style.display='flex';$('#dpImgCap').textContent=pl.image.caption;const c=$('#dpCls');const m=pl.image.classify==='auto'?['cls-auto','① 자동']:pl.image.classify==='manual'?['cls-manual','③ 수동 필요']:['cls-review','② 자동 + 교사검수'];c.className='clsbadge '+m[0];c.textContent=m[1];}else row.style.display='none';}
+async function setEngine(v){brailleEngine=v;refreshEngTag();if(v==='liblouis'){status('liblouis 로드 중…');const ok=await initLiblouis();refreshEngTag();status(ok?'✅ liblouis pt-pt-g1 준비됨':'⚠ liblouis 로드 실패 — 포르투갈어 자체 엔진으로 폴백');}}
+function prepDP(){const pl=tabData(curTab).dp;$('#dpExtract').textContent=pl.text.join('  /  ');const row=$('#dpImgRow');if(pl.image){row.style.display='flex';$('#dpImgCap').textContent=pl.image.caption;const c=$('#dpCls');const m=pl.image.classify==='auto'?['cls-auto','① 자동']:pl.image.classify==='manual'?['cls-manual','③ 수동 필요']:['cls-review','② 자동 + 교사검수'];c.className='clsbadge '+m[0];c.textContent=m[1];}else row.style.display='none';}
 async function connectDP(){try{adapter=Adapter[mode];status('연결 시도…');const g=await adapter.connect();setConn('연결됨: '+(adapter.name||'기기'),'conn-ok');$('#dpGeom').textContent=`형상: 그래픽 ${g.cols}×${g.rows}셀 (${g.cols*2}×${g.rows*4}핀) · 점자 ${g.braille}셀`;status('✅ 연결 완료');}catch(e){setConn('실패','conn-err');status('연결 실패: '+e.message);}}
 function disconnectDP(){if(adapter.disconnect)adapter.disconnect();setConn('미연결','conn-no');$('#dpGeom').textContent='';status('해제됨');}
 let dpPages=['⠀'.repeat(8)],dpIdx=0;
 function showPage(){$('#dpBraille').textContent=(dpPages[dpIdx]||'').padEnd(8,'⠀');}
 function dpPage(d){dpIdx=Math.max(0,Math.min(dpPages.length-1,dpIdx+d));showPage();if(adapter.connected)adapter.sendText(dpPages[dpIdx]);status(`점자 ${dpIdx+1}/${dpPages.length}p`);}
 function dpRead(){status('🔊 현재 점자 셀 음성 읽기 (TTS 연동 예정)');}
-async function runDP(){const pl=(TABS[curTab]||TABS.Meta).dp;const g=adapter.geom||{cols:30,rows:10,braille:20};if(!adapter.connected&&mode==='mock'){await adapter.connect();setConn('연결됨: Mock Dot Pad','conn-ok');}status('① 추출 → ② 변환 …');await sleep(400);const full=pl.text.map(toBraille).join('⠀⠀');dpPages=paginate(full,g.braille);dpIdx=0;showPage();if(adapter.connected)await adapter.sendText(dpPages[0]);let info='';if(pl.image){const W=g.cols*2,H=g.rows*4;const svgEl=document.getElementById(pl.image.svgId);const bits=svgEl?await svgToBits(svgEl,W,H):fallback(W,H);renderGrid($('#dpGrid'),bits,W,H);const hex=bitsToGraphicHex(bits,W,g.cols,g.rows);if(adapter.connected)await adapter.sendGraphic(hex);$('#dpAlt').textContent=pl.image.alt;$('#dpAltCard').style.display='block';info=` · 촉각 ${g.cols}×${g.rows}셀(${hex.length/2}B) · [${pl.image.classify==='auto'?'자동':pl.image.classify==='manual'?'수동':'자동+검수'}]`;}else{renderGrid($('#dpGrid'),new Uint8Array(g.cols*2*g.rows*4),g.cols*2,g.rows*4);$('#dpAltCard').style.display='none';info=' · 텍스트 자동';}const dev=adapter.connected?((mode==='sdk'?'실기기(SDK)':'Mock')+' 출력 완료'):'미연결(미리보기)';status(`✅ 점자 ${dpPages.length}p${info} · ${dev}`);}
+async function runDP(){const pl=tabData(curTab).dp;const g=adapter.geom||{cols:30,rows:10,braille:20};if(!adapter.connected&&mode==='mock'){await adapter.connect();setConn('연결됨: Mock Dot Pad','conn-ok');}if(brailleEngine==='liblouis'&&!liblouisOK)await initLiblouis();refreshEngTag();status('① 추출 → ② 변환 …');await sleep(400);const full=pl.text.map(toBraille).join('⠀⠀');dpPages=paginate(full,g.braille);dpIdx=0;showPage();if(adapter.connected)await adapter.sendText(dpPages[0]);let info='';if(pl.image){const W=g.cols*2,H=g.rows*4;const svgEl=document.getElementById(pl.image.svgId);const bits=svgEl?await svgToBits(svgEl,W,H):fallback(W,H);renderGrid($('#dpGrid'),bits,W,H);const hex=bitsToGraphicHex(bits,W,g.cols,g.rows);if(adapter.connected)await adapter.sendGraphic(hex);$('#dpAlt').textContent=pl.image.alt;$('#dpAltCard').style.display='block';info=` · 촉각 ${g.cols}×${g.rows}셀(${hex.length/2}B) · [${pl.image.classify==='auto'?'자동':pl.image.classify==='manual'?'수동':'자동+검수'}]`;}else{renderGrid($('#dpGrid'),new Uint8Array(g.cols*2*g.rows*4),g.cols*2,g.rows*4);$('#dpAltCard').style.display='none';info=' · 텍스트 자동';}const dev=adapter.connected?((mode==='sdk'?'실기기(SDK)':'Mock')+' 출력 완료'):'미연결(미리보기)';status(`✅ 점자 ${dpPages.length}p [${engineLabel()}]${info} · ${dev}`);}
 async function loadDtms(){try{status('page_10.dtms 로드 중…');const j=await fetch('./page_10.dtms').then(r=>r.json());const it=(j.items||[]).find(x=>x.graphic&&x.graphic.data)||j.items[0];const hex=it.graphic.data;const cols=30,rows=10;const{bits,w,h}=graphicHexToBits(hex,cols,rows);renderGrid($('#dpGrid'),bits,w,h);if(adapter.connected)await adapter.sendGraphic(hex);$('#dpAlt').textContent='실제 .dtms 촉각 페이지 ('+(j.title||'page_10')+', '+j.device+')';$('#dpAltCard').style.display='block';status(`✅ .dtms 출력 — ${hex.length/2}B (${cols}×${rows}셀) · ${adapter.connected?'기기 전송':'미리보기'}`);}catch(e){status('.dtms 로드 실패: '+e.message);}}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 
@@ -220,7 +362,7 @@ function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 const ROUTES={home,library,classroom,quiz,manual};
 function go(){route=(location.hash.replace('#','')||'home');if(!ROUTES[route])route='home';renderNav();ROUTES[route]();window.scrollTo(0,0);}
 window.addEventListener('hashchange',go);
-Object.assign(window,{openDrawer,closeDrawer,openBoard,closeBoard,selTab,openDP,closeDP,setMode,connectDP,disconnectDP,runDP,dpPage,dpRead,loadDtms});
+Object.assign(window,{openDrawer,closeDrawer,openBoard,openBoardFor,closeBoard,selTab,openDP,closeDP,setMode,setEngine,connectDP,disconnectDP,runDP,dpPage,dpRead,loadDtms});
 go();
 </script>
 </body>
